@@ -21,13 +21,13 @@ export function StatCard({
   const c = colors[color];
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+    <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
       <div className="flex items-center justify-between">
-        <div>
-          <p className="text-sm text-gray-500">{label}</p>
-          <p className="mt-1 text-3xl font-bold text-gray-900">{value}</p>
+        <div className="min-w-0">
+          <p className="truncate text-xs text-gray-500 sm:text-sm">{label}</p>
+          <p className="mt-1 text-2xl font-bold text-gray-900 sm:text-3xl">{value}</p>
         </div>
-        <div className={cn("flex h-12 w-12 items-center justify-center rounded-xl", c.bg)}>
+        <div className={cn("hidden h-12 w-12 shrink-0 items-center justify-center rounded-xl sm:flex", c.bg)}>
           <Icon className={cn("h-6 w-6", c.icon)} />
         </div>
       </div>
