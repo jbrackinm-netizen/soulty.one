@@ -1,27 +1,32 @@
-const requiredServerVars = [
-  'ANTHROPIC_API_KEY',
-] as const;
+// Environment checks.
+//
+// IMPORTANT: this must never throw at boot. It runs from instrumentation.ts,
+// and a throw there takes down every server-rendered page and API route
+// (that is what caused the production 500s in December 2026). Features that
+// need a key check for it themselves and return a clear 503 instead.
 
-const optionalServerVars = [
-  'OPENAI_API_KEY',
-  'GEMINI_API_KEY',
-  'JWT_SECRET',
-  'DATABASE_URL',
-] as const;
+const featureVars = {
+  ai: ['ANTHROPIC_API_KEY'],
+  billing: ['STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET'],
+  database: ['TURSO_DATABASE_URL'],
+  access: ['COUNCIL_PASSWORD'],
+} as const;
 
-const requiredClientVars = ['NEXT_PUBLIC_APP_URL'] as const;
-
-export function validateEnv() {
-  const missingServer = requiredServerVars.filter((key) => !process.env[key]);
-  const missingClient = requiredClientVars.filter((key) => !process.env[key]);
-
-  if (missingServer.length > 0) {
-    throw new Error(`Missing required server environment variables: ${missingServer.join(', ')}`);
+export function validateEnv(): Record<string, string[]> {
+  const missing: Record<string, string[]> = {};
+  for (const [feature, keys] of Object.entries(featureVars)) {
+    const absent = keys.filter((key) => !process.env[key]);
+    if (absent.length > 0) missing[feature] = absent;
   }
 
-  if (missingClient.length > 0) {
-    throw new Error(`Missing required public environment variables: ${missingClient.join(', ')}`);
+  if (Object.keys(missing).length > 0) {
+    const summary = Object.entries(missing)
+      .map(([feature, keys]) => `${feature}: ${keys.join(', ')}`)
+      .join(' | ');
+    console.warn(`[env] Running with features disabled -> ${summary}`);
   }
+
+  return missing;
 }
 
 export function requireEnv(key: string): string {
