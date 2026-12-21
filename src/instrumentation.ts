@@ -9,6 +9,7 @@ export async function register() {
       const { client } = await import('./db');
       const { ensureSchema } = await import('./db/ensure-schema');
       await ensureSchema(client);
+      console.log('[db] Council tables ready');
     } catch (error) {
       console.error('[db] Could not prepare tables:', error);
     }
