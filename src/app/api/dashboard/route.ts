@@ -2,6 +2,9 @@ import { db } from '@/db';
 import { projects, tasks, documents, meetings, questions } from '@/db/schema';
 import { desc } from 'drizzle-orm';
 
+// Always read live data; without this Next caches the GET response at build time.
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   try {
     // Fetch all data in parallel

@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { db, tasks, NewTask } from "@/db";
 import { desc, eq } from "drizzle-orm";
 
+// Always read live data; without this Next caches the GET response at build time.
+export const dynamic = "force-dynamic";
+
 export async function GET(req: NextRequest) {
   const projectId = req.nextUrl.searchParams.get("projectId");
   const rows = projectId
