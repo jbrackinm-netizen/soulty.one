@@ -4,6 +4,15 @@ export async function register() {
     const { validateEnv } = await import('./config/env');
     validateEnv();
 
+    // Create council tables on first boot so a fresh database works without a manual seed.
+    try {
+      const { client } = await import('./db');
+      const { ensureSchema } = await import('./db/ensure-schema');
+      await ensureSchema(client);
+    } catch (error) {
+      console.error('[db] Could not prepare tables:', error);
+    }
+
     // Optional: pull secrets from Google Secret Manager when GCP_PROJECT_ID is set.
     // A failure here must not stop the app from serving pages.
     if (process.env.GCP_PROJECT_ID) {

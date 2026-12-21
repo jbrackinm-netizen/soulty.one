@@ -1,68 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@libsql/client";
-import { db, projects, documents, questions, meetings, tasks } from "@/db";
+import { db, client, projects, documents, questions, meetings, tasks } from "@/db";
+import { ensureSchema } from "@/db/ensure-schema";
 
 async function runMigrations() {
-  const client = createClient({
-    url: process.env.TURSO_DATABASE_URL ?? "file:soulty.db",
-    authToken: process.env.TURSO_AUTH_TOKEN,
-  });
-
-  await client.executeMultiple(`
-    CREATE TABLE IF NOT EXISTS projects (
-      id          INTEGER PRIMARY KEY AUTOINCREMENT,
-      name        TEXT NOT NULL,
-      description TEXT,
-      status      TEXT NOT NULL DEFAULT 'planning',
-      progress    INTEGER DEFAULT 0,
-      created_at  TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
-      updated_at  TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP)
-    );
-    CREATE TABLE IF NOT EXISTS documents (
-      id           INTEGER PRIMARY KEY AUTOINCREMENT,
-      project_id   INTEGER REFERENCES projects(id) ON DELETE CASCADE,
-      title        TEXT NOT NULL,
-      content      TEXT,
-      tags         TEXT,
-      created_at   TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
-      updated_at   TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP)
-    );
-    CREATE TABLE IF NOT EXISTS questions (
-      id         INTEGER PRIMARY KEY AUTOINCREMENT,
-      project_id INTEGER REFERENCES projects(id) ON DELETE CASCADE,
-      title      TEXT NOT NULL,
-      content    TEXT,
-      answer     TEXT,
-      status     TEXT NOT NULL DEFAULT 'open',
-      created_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
-      updated_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP)
-    );
-    CREATE TABLE IF NOT EXISTS meetings (
-      id          INTEGER PRIMARY KEY AUTOINCREMENT,
-      project_id  INTEGER REFERENCES projects(id) ON DELETE CASCADE,
-      title       TEXT NOT NULL,
-      date        TEXT,
-      attendees   TEXT,
-      summary     TEXT,
-      decisions   TEXT,
-      next_steps  TEXT,
-      created_at  TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
-      updated_at  TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP)
-    );
-    CREATE TABLE IF NOT EXISTS tasks (
-      id          INTEGER PRIMARY KEY AUTOINCREMENT,
-      project_id  INTEGER REFERENCES projects(id) ON DELETE CASCADE,
-      title       TEXT NOT NULL,
-      description TEXT,
-      status      TEXT NOT NULL DEFAULT 'todo',
-      priority    TEXT NOT NULL DEFAULT 'medium',
-      due_date    TEXT,
-      created_at  TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
-      updated_at  TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP)
-    );
-  `);
-
-  await client.close();
+  await ensureSchema(client);
 }
 
 // This route wipes every project, document, question, meeting and task.
