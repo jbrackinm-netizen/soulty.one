@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@libsql/client";
 import { db, projects, documents, questions, meetings, tasks } from "@/db";
 
@@ -65,7 +65,19 @@ async function runMigrations() {
   await client.close();
 }
 
-export async function POST() {
+// This route wipes every project, document, question, meeting and task.
+// In production it only runs with the SEED_TOKEN header, so a stranger can't erase the council.
+function seedAllowed(req: NextRequest) {
+  if (process.env.NODE_ENV !== "production") return true;
+  const token = process.env.SEED_TOKEN;
+  return Boolean(token) && req.headers.get("x-seed-token") === token;
+}
+
+export async function POST(req: NextRequest) {
+  if (!seedAllowed(req)) {
+    return NextResponse.json({ error: "Seeding is disabled in production." }, { status: 403 });
+  }
+
   await runMigrations();
 
   // Clear existing
