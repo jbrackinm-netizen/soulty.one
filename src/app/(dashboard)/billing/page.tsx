@@ -14,7 +14,7 @@ export default function BillingPage() {
       const res = await fetch('/api/stripe/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ planKey, customerEmail: 'jbrackinm@gmail.com' }),
+        body: JSON.stringify({ planKey }),
       });
       const { url } = await res.json();
       if (url) window.location.href = url;
