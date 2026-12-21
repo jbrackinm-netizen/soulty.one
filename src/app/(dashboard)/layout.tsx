@@ -1,14 +1,11 @@
-import { Sidebar } from "@/components/layout/sidebar";
-import { Header } from "@/components/layout/header";
+import type { Metadata } from "next";
+import { AppShell } from "@/components/layout/app-shell";
+
+export const metadata: Metadata = {
+  title: "SoulT AI Council",
+  description: "Projects, documents, decisions and tasks for the SoulT AI Council",
+};
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex min-h-screen">
-      <Sidebar />
-      <div className="flex flex-1 flex-col pl-60">
-        <Header />
-        <main className="flex-1 p-6">{children}</main>
-      </div>
-    </div>
-  );
+  return <AppShell>{children}</AppShell>;
 }
